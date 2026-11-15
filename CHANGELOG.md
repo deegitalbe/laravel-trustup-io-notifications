@@ -1,5 +1,12 @@
 # @deegitalbe/laravel-trustup-io-notifications
 
+## 1.0.22
+
+### Patch Changes
+
+- Updated dependencies [ecdeb05]
+  - @deegitalbe/laravel-trustup-io-notifications-contracts@3.17.0
+
 ## 1.0.21
 
 ### Patch Changes
