@@ -1,5 +1,14 @@
 # @deegitalbe/laravel-trustup-io-notifications
 
+## 1.0.24
+
+### Patch Changes
+
+- Updated dependencies [2a4f47a]
+- Updated dependencies [d80602f]
+- Updated dependencies [178aec8]
+  - @deegitalbe/laravel-trustup-io-notifications-contracts@3.19.0
+
 ## 1.0.23
 
 ### Patch Changes
