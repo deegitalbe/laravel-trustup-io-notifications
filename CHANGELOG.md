@@ -1,5 +1,23 @@
 # @deegitalbe/laravel-trustup-io-notifications
 
+## 1.1.0
+
+### Minor Changes
+
+- 64b376e: Pros receive marketplace notifications on WhatsApp and their answers reach the marketplace
+  
+  - Send template, text, buttons, list, link button and reaction messages through the Meta Cloud API, and report each one as sent with WhatsApp's message reference or as failed with WhatsApp's error code and explanation.
+  - Retry timeouts, 429s, 5xx and WhatsApp's overloaded codes up to 5 times before reporting a send as failed.
+  - Answer Meta's address verification on GET /api/webhooks/whatsapp/{source} and refuse notifications without a valid signature with a 401.
+  - Turn WhatsApp delivered, read and failed news into Delivered, Opened and Undeliverable events on the original message.
+  - Publish every message a pro writes back on the new notifications.inbound topic, with the original notification attached when it answers a known send, and let an app that owns a WhatsApp number react to it through the trustup-io-notifications:consume-inbound command and the TrustupIoNotificationInboundReceived event.
+  <!-- release-note: impact=product-visible linear=TDD-8318 -->
+
+### Patch Changes
+
+- Updated dependencies [64b376e]
+  - @deegitalbe/laravel-trustup-io-notifications-contracts@3.22.0
+
 ## 1.0.26
 
 ### Patch Changes

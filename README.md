@@ -43,7 +43,8 @@ Config keys (`config/trustup-io-notifications.php`):
 | `topics.request` | `TRUSTUP_IO_NOTIFICATIONS_TOPIC_REQUEST` | `notifications.request` | Topic this app **publishes** send requests to. |
 | `topics.status` | `TRUSTUP_IO_NOTIFICATIONS_TOPIC_STATUS` | `notifications.status` | Topic this app **consumes** delivery statuses from. |
 | `topics.engagement` | `TRUSTUP_IO_NOTIFICATIONS_TOPIC_ENGAGEMENT` | `notifications.engagement` | Topic this app **consumes** engagement events from. |
-| `topics.dlq` | `TRUSTUP_IO_NOTIFICATIONS_TOPIC_DLQ` | `notifications.dlq` | Dead-letter topic for both consumers. |
+| `topics.inbound` | `TRUSTUP_IO_NOTIFICATIONS_TOPIC_INBOUND` | `notifications.inbound` | Topic this app **consumes** the messages recipients send back from (WhatsApp). |
+| `topics.dlq` | `TRUSTUP_IO_NOTIFICATIONS_TOPIC_DLQ` | `notifications.dlq` | Dead-letter topic for every consumer. |
 | `source` | `TRUSTUP_IO_NOTIFICATIONS_SOURCE` | `null` | Default `Source` when a recipient has none. If null and no source on the recipient → `MissingSourceException`. |
 
 ## 3. Send a notification (bare minimum)
@@ -185,6 +186,32 @@ The service publishes one status message per stored channel event, even when the
 
 `StatusPayload` and `EngagementPayload` shapes are documented in the contracts README.
 
+### Receive the messages a recipient sends back (WhatsApp)
+
+The service relays every message a recipient writes to your WhatsApp number, unaltered, on the `inbound` topic. Run the consumer next to the others:
+
+```bash
+php artisan trustup-io-notifications:consume-inbound
+```
+
+```php
+use Illuminate\Support\Facades\Event;
+use Deegitalbe\TrustupIoNotificationsClient\Events\TrustupIoNotificationInboundReceived;
+
+Event::listen(TrustupIoNotificationInboundReceived::class, function ($event) {
+    $event->payload->source;            // Source
+    $event->payload->channel;           // NotificationChannel: whatsapp
+    $event->payload->providerMessageId; // string, the idempotency key (messages can arrive twice)
+    $event->payload->from;              // string, the sender's number as WhatsApp gives it
+    $event->payload->receivedAt;        // string, ISO 8601
+    $event->payload->profileName;       // ?string
+    $event->payload->raw;               // array, Meta's message object, never altered
+    $event->payload->inReplyTo;         // ?InboundReplyReference, the send this message answers
+});
+```
+
+`inReplyTo` carries `sendId`, `eventId`, `providerMessageId`, `type` and the echoed `data` of the send whose WhatsApp message id equals `raw.context.id`. It is `null` when the message answers nothing, or answers a message this service did not send.
+
 ## 5. What must be running
 
 | Process | Role | Where |
@@ -192,6 +219,7 @@ The service publishes one status message per stored channel event, even when the
 | `queue:work` / Horizon | Runs the queued jobs that both send and receive rely on | source app |
 | `trustup-io-notifications:consume-statuses` | Consumes delivery statuses → `TrustupIoNotificationStatusReceived` | source app |
 | `trustup-io-notifications:consume-engagements` | Consumes engagements → `TrustupIoNotificationEngagementReceived` | source app |
+| `trustup-io-notifications:consume-inbound` | Consumes the messages recipients send back → `TrustupIoNotificationInboundReceived` | source app that owns a WhatsApp number |
 | Kafka broker | Transport for all topics | shared infra |
 | The notifications service | Consumes `request`, delivers, publishes `status` / `engagement` | separate service |
 

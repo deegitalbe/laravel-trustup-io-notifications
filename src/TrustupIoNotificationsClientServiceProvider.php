@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Deegitalbe\TrustupIoNotificationsClient;
 
 use Deegitalbe\TrustupIoNotificationsClient\Console\ConsumeEngagementsCommand;
+use Deegitalbe\TrustupIoNotificationsClient\Console\ConsumeInboundCommand;
 use Deegitalbe\TrustupIoNotificationsClient\Console\ConsumeStatusesCommand;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
@@ -19,6 +20,7 @@ class TrustupIoNotificationsClientServiceProvider extends PackageServiceProvider
             ->hasCommands([
                 ConsumeStatusesCommand::class,
                 ConsumeEngagementsCommand::class,
+                ConsumeInboundCommand::class,
             ]);
     }
 }
